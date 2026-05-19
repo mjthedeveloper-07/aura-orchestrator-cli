@@ -49,19 +49,29 @@
     "README.md"
   ],
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.96.0",
-    "@google/generative-ai": "^0.24.1",
-    "@octokit/rest": "^22.0.1",
-    "@tavily/core": "^0.7.3",
     "boxen": "^8.0.1",
     "chalk": "^5.4.1",
     "commander": "^13.1.0",
     "conf": "^13.1.0",
     "dotenv": "^17.4.2",
-    "figlet": "^1.8.0",
     "gradient-string": "^3.0.0",
-    "openai": "^6.38.0",
     "uuid": "^11.1.0"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/sdk": "^0.96.0",
+    "@google/generative-ai": "^0.24.1",
+    "@octokit/rest": "^22.0.1",
+    "@tavily/core": "^0.7.3",
+    "figlet": "^1.8.0",
+    "openai": "^6.38.0"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/sdk": { "optional": true },
+    "@google/generative-ai": { "optional": true },
+    "@octokit/rest": { "optional": true },
+    "@tavily/core": { "optional": true },
+    "figlet": { "optional": true },
+    "openai": { "optional": true }
   },
   "devDependencies": {
     "@types/figlet": "^1.7.0",

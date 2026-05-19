@@ -690,6 +690,122 @@ async function main() {
     )
     .action(() => cli.spawnCoordStrategies());
 
+  // ─── Social CLI ─────────────────────────────────────────────────────
+
+  program
+    .command('social')
+    .description('Social media operations (V2 Architecture)')
+    .addCommand(
+      new Command('generate')
+        .description('Generate social content')
+        .action(() => console.log('Generating social content (V2 placeholder)'))
+    )
+    .addCommand(
+      new Command('schedule')
+        .description('Schedule social posts')
+        .action(() => console.log('Scheduling social posts (V2 placeholder)'))
+    );
+
+  program
+    .command('carousel')
+    .description('Carousel operations (V2 Architecture)')
+    .addCommand(
+      new Command('create')
+        .description('Create a carousel')
+        .action(() => console.log('Creating carousel (V2 placeholder)'))
+    );
+
+  program
+    .command('reel')
+    .description('Reel operations (V2 Architecture)')
+    .addCommand(
+      new Command('generate')
+        .description('Generate a reel')
+        .action(() => console.log('Generating reel (V2 placeholder)'))
+    );
+
+  // ─── Coding CLI ──────────────────────────────────────────────────────
+
+  program
+    .command('code')
+    .description('Coding operations (V2 Architecture)')
+    .addCommand(
+      new Command('generate')
+        .description('Generate code')
+        .action(() => console.log('Generating code (V2 placeholder)'))
+    );
+
+  program
+    .command('website')
+    .description('Website operations (V2 Architecture)')
+    .addCommand(
+      new Command('build')
+        .description('Build a full website')
+        .action(() => console.log('Building website (V2 placeholder)'))
+    );
+
+  program
+    .command('backend')
+    .description('Backend operations (V2 Architecture)')
+    .addCommand(
+      new Command('create')
+        .description('Create a backend')
+        .action(() => console.log('Creating backend (V2 placeholder)'))
+    );
+
+  program
+    .command('deploy')
+    .description('Deployment operations (V2 Architecture)')
+    .addCommand(
+      new Command('production')
+        .description('Deploy to production')
+        .action(() => console.log('Deploying to production (V2 placeholder)'))
+    );
+
+  // ─── Agent CLI Extensions ──────────────────────────────────────────
+
+  program
+    .command('agent-ops')
+    .description('Advanced agent operations (V2 Architecture)')
+    .addCommand(
+      new Command('logs')
+        .description('View agent logs')
+        .action(() => console.log('Viewing agent logs (V2 placeholder)'))
+    )
+    .addCommand(
+      new Command('optimize')
+        .description('Optimize agent performance')
+        .action(() => console.log('Optimizing agent (V2 placeholder)'))
+    )
+    .addCommand(
+      new Command('recover')
+        .description('Recover failed agent')
+        .action(() => console.log('Recovering agent (V2 placeholder)'))
+    );
+
+  // ─── LLM Management CLI ───────────────────────────────────────────
+
+  program
+    .command('llm')
+    .description('LLM routing and management (V2 Architecture)')
+    .addCommand(
+      new Command('route')
+        .description('Route task to best LLM')
+        .argument('<taskType>', 'Type of task (e.g. coding, marketing)')
+        .action((taskType) => console.log(`Routing ${taskType} to best LLM (V2 placeholder)`))
+    )
+    .addCommand(
+      new Command('switch')
+        .description('Switch default LLM')
+        .argument('<model>', 'Model to switch to')
+        .action((model) => console.log(`Switching default LLM to ${model} (V2 placeholder)`))
+    )
+    .addCommand(
+      new Command('monitor')
+        .description('Monitor LLM usage')
+        .action(() => console.log('Monitoring LLM usage (V2 placeholder)'))
+    );
+
   // ─── Orchestrator CLI Commands ───────────────────────────────────────
 
   program.addCommand(createAuraProgram());

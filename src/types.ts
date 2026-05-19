@@ -242,13 +242,14 @@ export interface StepResult {
 
 // ─── Memory System ────────────────────────────────────────────────────────
 
-export type MemoryType = 'short-term' | 'long-term' | 'vector' | 'episodic' | 'semantic' | 'shared';
+export type MemoryType = 'short-term' | 'long-term' | 'vector' | 'workspace' | 'agent' | 'shared';
 
 export interface MemoryEntry {
   id: string;
   type: MemoryType;
   content: unknown;
   agentId?: string;
+  workspaceId?: string;
   timestamp: number;
   expiresAt?: number;
   importance: number;
@@ -264,6 +265,7 @@ export interface MemoryQuery {
   minImportance?: number;
   tags?: string[];
   agentId?: string;
+  workspaceId?: string;
   timeRange?: { start: number; end: number };
 }
 

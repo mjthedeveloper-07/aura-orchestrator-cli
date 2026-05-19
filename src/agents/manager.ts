@@ -92,6 +92,25 @@ export class AgentManager {
     this.register(new ThumbnailAgent(ctx));
     this.register(new AutomationAgent(ctx));
     this.register(new MemoryAgent(ctx));
+
+    // V2 Expansion Agents
+    this.register(new SocialSchedulerAgent(ctx));
+    this.register(new TrendHunterAgent(ctx));
+    this.register(new EngagementAgent(ctx));
+    this.register(new LeadScraperAgent(ctx));
+    this.register(new CRMAgent(ctx));
+    this.register(new FullstackAgent(ctx));
+    this.register(new FrontendAgent(ctx));
+    this.register(new BackendAgent(ctx));
+    this.register(new QAAgent(ctx));
+    this.register(new DeploymentAgent(ctx));
+    this.register(new CopywritingAgent(ctx));
+    this.register(new ScriptAgent(ctx));
+    this.register(new AdCreativeAgent(ctx));
+    this.register(new PresentationAgent(ctx));
+    this.register(new OptimizationAgent(ctx));
+    this.register(new LLMRouterAgent(ctx));
+    this.register(new SecurityAgent(ctx));
   }
 
   register(agent: BaseAgent): void {
@@ -143,6 +162,14 @@ export class AgentManager {
   }
 
   getAgentCount(): number {
+    return this.agents.size + this.customAgents.size;
+  }
+
+  private allAgents(): BaseAgent[] {
+    return [...Array.from(this.agents.values()), ...Array.from(this.customAgents.values())];
+  }
+}
+): number {
     return this.agents.size + this.customAgents.size;
   }
 

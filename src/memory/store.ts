@@ -18,6 +18,7 @@ export class MemoryStore {
     type: MemoryType = 'short-term',
     options: {
       agentId?: string;
+      workspaceId?: string;
       importance?: number;
       tags?: string[];
       ttl?: number;
@@ -30,6 +31,7 @@ export class MemoryStore {
       type,
       content,
       agentId: options.agentId,
+      workspaceId: options.workspaceId,
       timestamp: Date.now(),
       expiresAt: options.ttl ? Date.now() + options.ttl : undefined,
       importance: options.importance || 1,
@@ -39,6 +41,9 @@ export class MemoryStore {
 
     switch (type) {
       case 'short-term':
+      case 'agent':
+      case 'workspace':
+      case 'shared':
         this.shortTerm.set(id, entry);
         if (this.shortTerm.size > this.maxShortTerm) {
           const oldest = Array.from(this.shortTerm.entries())
@@ -65,16 +70,19 @@ export class MemoryStore {
     let results: MemoryEntry[] = [];
 
     // Search short-term
-    if (!query.types || query.types.includes('short-term')) {
+    if (!query.types || query.types.includes('short-term') || query.types.includes('agent') || query.types.includes('workspace') || query.types.includes('shared')) {
       results.push(...Array.from(this.shortTerm.values()));
     }
 
     // Search long-term
-    if (!query.types || query.types.includes('long-term')) {
+    if (!query.types || query.types.includes('long-term') || query.types.includes('vector')) {
       results.push(...Array.from(this.longTerm.values()));
     }
 
     // Apply filters
+    if (query.types && query.types.length > 0) {
+      results = results.filter((e) => query.types!.includes(e.type));
+    }
     if (query.minImportance) {
       results = results.filter((e) => e.importance >= query.minImportance!);
     }
@@ -83,6 +91,9 @@ export class MemoryStore {
     }
     if (query.agentId) {
       results = results.filter((e) => e.agentId === query.agentId);
+    }
+    if (query.workspaceId) {
+      results = results.filter((e) => e.workspaceId === query.workspaceId);
     }
 
     // Sort by importance then recency

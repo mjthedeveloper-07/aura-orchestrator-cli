@@ -1,8 +1,28 @@
 import chalk from 'chalk';
 import gradient from 'gradient-string';
-import figlet from 'figlet';
 import boxen from 'boxen';
 import { AuraConfig } from '../../types.js';
+
+// ─── Lazy Figlet (optional 21MB dep) ─────────────────────────────────────
+// figlet is loaded dynamically so it's not required at startup.
+// It's only needed for font preview/management features.
+interface FigletLib {
+  textSync: (text: string, options?: Record<string, unknown>) => string;
+  fontsSync: () => string[];
+}
+
+let _figlet: FigletLib | null = null;
+
+async function getFiglet(): Promise<FigletLib | null> {
+  if (_figlet) return _figlet;
+  try {
+    const mod = await import('figlet');
+    _figlet = (mod as unknown as { default: FigletLib }).default ?? (mod as unknown as FigletLib);
+    return _figlet;
+  } catch {
+    return null;
+  }
+}
 
 // ─── Cyberpunk Theme ──────────────────────────────────────────────────────
 
@@ -112,11 +132,43 @@ export function bootBanner(): string {
 }
 
 export function subsystemBanner(name: string): string {
-  const ascii = figlet.textSync(name, {
-    font: 'Small',
-    horizontalLayout: 'full',
-  });
-  return hologramGrad(ascii);
+  // Use inline header if figlet isn't available (saves 21MB install size)
+  const line = '─'.repeat(Math.min(name.length + 4, 40));
+  return hologramGrad(`╭${line}╮\n│  ${name}  │\n╰${line}╯`);
+}
+
+export async function subsystemBannerFiglet(name: string): Promise<string> {
+  const fig = await getFiglet();
+  if (fig) {
+    const ascii = fig.textSync(name, {
+      font: 'Small',
+      horizontalLayout: 'full',
+    });
+    return hologramGrad(ascii);
+  }
+  return subsystemBanner(name);
+}
+
+// ─── Font helpers (for optional figlet features) ───────────────────────────
+
+export async function renderFigletText(text: string, font?: string): Promise<string | null> {
+  const fig = await getFiglet();
+  if (!fig) return null;
+  try {
+    return fig.textSync(text, font ? { font } : undefined);
+  } catch {
+    return null;
+  }
+}
+
+export async function getFigletFonts(): Promise<string[] | null> {
+  const fig = await getFiglet();
+  if (!fig) return null;
+  try {
+    return fig.fontsSync();
+  } catch {
+    return null;
+  }
 }
 
 // ─── Box Styles ───────────────────────────────────────────────────────────
@@ -235,3 +287,4 @@ export function neonDivider(length: number = 50): string {
 }
 
 export { CYBERPUNK };
+export { getFiglet }; // for advanced font features

@@ -5,7 +5,7 @@
 import { v4 as uuid } from 'uuid';
 import { EventBus } from '../events/bus.js';
 
-export type SkillCategory = 'marketing' | 'design' | 'development' | 'social' | 'content' | 'brand' | 'lead-gen' | 'seo' | 'research' | 'custom';
+export type SkillCategory = 'marketing' | 'design' | 'development' | 'social' | 'content' | 'brand' | 'lead-gen' | 'seo' | 'research' | 'custom' | 'coding-skills' | 'social-skills' | 'deployment-skills' | 'outreach-skills' | 'marketing-skills' | 'research-skills' | 'design-skills' | 'automation-skills';
 
 export interface SkillDefinition {
   id: string;

@@ -10,14 +10,14 @@ import { getOllamaProvider } from '../../ai/providers/ollama.js';
 import {
   txt, neonGrad, cyberGrad, matrixGrad, hologramGrad,
   neonBox, errorBox, successBox, panelBox,
-  auraBanner, auraSubBanner, subsystemBanner,
+  auraBanner, auraSubBanner, subsystemBanner, subsystemBannerFiglet,
   progressBar, metricsGrid, menuItem,
   divider, neonDivider,
   SEPARATOR, ARROW, BULLET, CHECK, CROSS, WARN, POWER,
+  renderFigletText, getFigletFonts,
 } from '../ui/theme.js';
 import { runECCImport, detectECCRepo, importECCAgents, importECCSkills, importECCCommands } from '../../integrations/ecc-importer/index.js';
 import type { ECCImportReport, ECCAgentDef, ECCSkillDef, ECCCommandDef } from '../../integrations/ecc-importer/index.js';
-import figlet from 'figlet';
 import chalk from 'chalk';
 import boxen from 'boxen';
 
@@ -1071,13 +1071,17 @@ ${lines.map(l => `  ${l}`).join('\n')}
     const settings = getSettings();
     const currentFont = settings.font;
 
-    // Get figlet fonts
-    let fontNames: string[] = [];
-    try {
-      fontNames = figlet.fontsSync();
-    } catch {
-      // Fallback list of common fonts
-      fontNames = ['Small', 'Standard', 'Big', 'Block', 'Slant', '3D-ASCII', 'ANSI Regular', 'ANSI Shadow', 'Doom', 'Ghost', 'Graffiti', 'Isometric1', 'Lean', 'Mini', 'Roman', 'Shadow', 'Speed', 'Thick', 'Train', 'Twisted'];
+    // Try to load figlet fonts (optional 21MB dep)
+    let fontNames: string[] | null = await getFigletFonts();
+
+    if (!fontNames) {
+      console.log(`  ${txt.warning(` ${WARN} `)} figlet not installed. Install it for font previews:`);
+      console.log(`    ${txt.primary('npm install -g figlet')}`);
+      console.log();
+      console.log(`  ${txt.muted('Current font:')} ${chalk.bold(currentFont)}`);
+      console.log(`  ${txt.muted('The subsystem banner will use the inline fallback.')}`);
+      console.log();
+      return;
     }
 
     const sorted = fontNames.sort();
@@ -1104,14 +1108,21 @@ ${lines.map(l => `  ${l}`).join('\n')}
   async fontApply(fontName: string): Promise<void> {
     const settings = getSettings();
 
-    // Validate font exists
-    let isValid = false;
-    try {
-      const fonts = figlet.fontsSync();
-      isValid = fonts.some((f) => f.toLowerCase() === fontName.toLowerCase());
-    } catch {
-      isValid = true; // Can't validate, assume valid
+    // Try to load figlet (optional 21MB dep)
+    const fonts = await getFigletFonts();
+
+    if (!fonts) {
+      console.log(`  ${txt.warning(` ${WARN} `)} figlet not installed. Install it for font management:`);
+      console.log(`    ${txt.primary('npm install -g figlet')}`);
+      console.log();
+      settings.setFont(fontName);
+      console.log(`  ${txt.success(` ${CHECK} `)} Font set to: ${chalk.bold(fontName)}`);
+      console.log();
+      return;
     }
+
+    // Validate font exists
+    const isValid = fonts.some((f) => f.toLowerCase() === fontName.toLowerCase());
 
     if (!isValid) {
       console.log(`  ${txt.warning(` ${WARN} `)} Font '${fontName}' not found. Use ${txt.primary('aura font list')} to see available fonts.`);
@@ -1126,11 +1137,10 @@ ${lines.map(l => `  ${l}`).join('\n')}
     console.log();
 
     // Show preview
-    try {
-      const preview = figlet.textSync('AURA', { font: fontName });
+    const preview = await renderFigletText('AURA', fontName);
+    if (preview) {
       console.log(hologramGrad(preview));
-    } catch {
-      // Font preview failed, just show the name
+    } else {
       console.log(`  ${txt.muted('Preview not available for this font.')}`);
     }
     console.log();
@@ -1146,12 +1156,13 @@ ${lines.map(l => `  ${l}`).join('\n')}
     console.log(`  ${txt.label('Text')}${txt.muted(text)}`);
     console.log();
 
-    try {
-      const rendered = figlet.textSync(text, { font });
+    const rendered = await renderFigletText(text, font);
+    if (rendered) {
       console.log(hologramGrad(rendered));
-    } catch (err) {
-      console.log(`  ${txt.error(` ${CROSS} `)} Could not render with font '${font}': ${(err as Error).message}`);
-      console.log(`  ${txt.muted('Try a different font with')} ${txt.primary(`aura font apply <name>`)}`);
+    } else {
+      console.log(`  ${txt.error(` ${CROSS} `)} figlet not installed or could not render. Install it:`);
+      console.log(`    ${txt.primary('npm install -g figlet')}`);
+      console.log(`  ${txt.muted('Use inline fallback (default) for subsystem banners.')}`);
     }
 
     console.log();
