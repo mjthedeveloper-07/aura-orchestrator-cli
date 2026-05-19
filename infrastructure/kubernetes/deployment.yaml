@@ -1,0 +1,116 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# AURA — Kubernetes Deployment
+# Autonomous Unified Resource Architecture
+# ═══════════════════════════════════════════════════════════════════════════
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aura
+  labels:
+    app: aura
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aura
+  template:
+    metadata:
+      labels:
+        app: aura
+    spec:
+      containers:
+      - name: orchestrator
+        image: aura:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 9090
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: ANTHROPIC_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: aura-secrets
+              key: anthropic-api-key
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: aura-secrets
+              key: openai-api-key
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "2"
+        livenessProbe:
+          exec:
+            command:
+            - node
+            - -e
+            - "process.exit(0)"
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          exec:
+            command:
+            - node
+            - -e
+            - "process.exit(0)"
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        volumeMounts:
+        - name: config
+          mountPath: /app/config
+        - name: data
+          mountPath: /app/data
+      volumes:
+      - name: config
+        configMap:
+          name: aura-config
+      - name: data
+        persistentVolumeClaim:
+          claimName: aura-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aura
+  labels:
+    app: aura
+spec:
+  selector:
+    app: aura
+  ports:
+  - port: 9090
+    targetPort: 9090
+    name: http
+  type: ClusterIP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aura-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aura-config
+data:
+  defaults.json: |
+    {
+      "orchestrator": {
+        "name": "AURA",
+        "version": "1.0.0",
+        "maxConcurrentAgents": 16,
+        "autonomousMode": true
+      }
+    }

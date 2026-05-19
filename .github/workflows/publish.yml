@@ -1,0 +1,88 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# AURA CLI — CI/CD Pipeline
+#
+# CI:  Runs on every push/PR to main — installs deps, lints, builds
+# CD:  Runs on tag push (v*) — lints, builds, publishes to npm, creates
+#      a GitHub Release with auto-generated release notes
+#
+# Secrets required:
+#   NPM_TOKEN  — npm automation token (https://npmjs.com/settings/tokens)
+# ═══════════════════════════════════════════════════════════════════════════
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write   # needed for creating GitHub Releases
+
+jobs:
+  # ─── CI — Build & Lint ─────────────────────────────────────────────────
+  ci:
+    name: CI (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['18', '20', '22']
+      fail-fast: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (type-check)
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+
+  # ─── CD — Publish to npm ───────────────────────────────────────────────
+  publish:
+    name: Publish to npm
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ci]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Publish to npm
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: AURA CLI ${{ github.ref_name }}
+          generate_release_notes: true
+          make_latest: true

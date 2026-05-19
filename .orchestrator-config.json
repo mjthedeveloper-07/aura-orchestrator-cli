@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "agents": [
+    {
+      "name": "alice",
+      "role": "coder",
+      "addedAt": "2026-05-19T05:30:55.594Z"
+    },
+    {
+      "name": "bob",
+      "role": "ui-designer",
+      "addedAt": "2026-05-19T05:31:37.510Z"
+    }
+  ],
+  "skills": [
+    {
+      "name": "web-scraper",
+      "registry": "smithery/web-scraper",
+      "addedAt": "2026-05-19T05:30:55.632Z",
+      "description": "Extract and parse content from any web page",
+      "version": "1.2.0",
+      "linked": true
+    },
+    {
+      "name": "image-generator",
+      "registry": "smithery/image-generator",
+      "addedAt": "2026-05-19T05:31:38.065Z",
+      "description": "AI-powered image generation and editing",
+      "version": "1.5.0",
+      "linked": true
+    }
+  ],
+  "metadata": {
+    "projectRoot": "/Users/jagathratchagan/D drive/orchestrator",
+    "lastUpdated": "2026-05-19T05:31:38.065Z"
+  }
+}

@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice & Content Calendar — Acme Corp</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0b0d11;
+    --surface: #12141a;
+    --surface-2: #191d27;
+    --surface-3: #212636;
+    --border: #262b3a;
+    --border-light: #2f3548;
+    --text: #e8eaed;
+    --text-2: #9aa0b0;
+    --text-3: #5c6270;
+    --accent: #7c5cfc;
+    --accent-glow: rgba(124, 92, 252, 0.2);
+    --accent-alt: #5b8def;
+    --green: #00b894;
+    --green-bg: rgba(0, 184, 148, 0.1);
+    --amber: #fdcb6e;
+    --amber-bg: rgba(253, 203, 110, 0.1);
+    --red: #e17055;
+    --red-bg: rgba(225, 112, 85, 0.1);
+    --purple: #a29bfe;
+    --purple-bg: rgba(162, 155, 254, 0.1);
+    --pink: #fd79a8;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 15% 30%, rgba(124, 92, 252, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 20%, rgba(91, 141, 239, 0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(0, 184, 148, 0.03) 0%, transparent 50%);
+    padding: 0;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .timeline-step { opacity: 0; transform: translateY(8px); transition: all 0.4s ease-out; }
+
+  @keyframes progressFill {
+    from { width: 0; }
+  }
+
+  .app {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ─── Header ─────────────────────────────────── */
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 0;
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+    animation: fadeUp 0.6s ease-out;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: white;
+  }
+
+  .header-title h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .header-title p {
+    font-size: 13px;
+    color: var(--text-2);
+    margin-top: 2px;
+  }
+
+  .header-right {
+    display: flex;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--border-light);
+    color: var(--text);
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .tab-content {
+    display: none;
+    animation: fadeUp 0.5s ease-out;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  /* ─── Invoice Section ─────────────────────────── */
+
+  .invoice-hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    margin-bottom: 32px;
+    animation: slideIn 0.5s ease-out;
+  }
+
+  .invoice-hero-left h2 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .invoice-hero-left p {
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .invoice-hero-right {
+    text-align: right;
+  }
+
+  .invoice-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--amber-bg);
+    color: var(--amber);
+    border: 1px solid rgba(253, 203, 110, 0.2);
+  }
+
+  .invoice-badge .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .invoice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    animation: fadeUp 0.6s ease-out;
+  }
+
+  .info-card:nth-child(2) { animation-delay: 0.1s; }
+
+  .info-card label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .info-card .value {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .info-card .value .sub {
+    display: block;
+    font-size: 13px;
+    color: var(--text-2);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .info-card .value .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: -0.2px;
+  }
+
+  /* ─── Invoice Table ───────────────────────────── */
+
+  .invoice-table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 24px;
+    animation: scaleIn 0.5s ease-out;
+  }
+
+  .invoice-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .invoice-table thead {
+    background: var(--surface-2);
+  }
+
+  .invoice-table th {
+    text-align: left;
+    padding: 14px 20px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+
+  .invoice-table th:last-child { text-align: right; }
+
+  .invoice-table td {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    vertical-align: top;
+  }
+
+  .invoice-table td:last-child {
+    text-align: right;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .item-name {
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+
+  .item-detail {
+    font-size: 12px;
+    color: var(--text-3);
+    line-height: 1.5;
+    max-width: 360px;
+  }
+
+  .invoice-table tbody tr {
+    transition: background 0.15s;
+  }
+
+  .invoice-table tbody tr:hover {
+    background: var(--surface-2);
+  }
+
+  .invoice-table tfoot td {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border-light);
+    font-size: 14px;
+  }
+
+  .invoice-table tfoot td:last-child {
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .invoice-table tfoot .total-row td {
+    font-size: 16px;
+    font-weight: 700;
+    border-top: 2px solid var(--border-light);
+    padding: 16px 20px;
+  }
+
+  .invoice-table tfoot .total-row td:last-child {
+    color: var(--accent);
+    font-size: 18px;
+  }
+
+  .label-row td {
+    color: var(--text-3);
+  }
+
+  /* ─── Payment Info ────────────────────────────── */
+
+  .payment-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.7s ease-out;
+  }
+
+  .payment-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+
+  .payment-card label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .payment-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+  }
+
+  .payment-row .label { color: var(--text-2); }
+  .payment-row .val { font-weight: 500; }
+
+  .payment-row .val.mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+
+  .notes-text {
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* ─── Content Calendar ────────────────────────── */
+
+  .calendar-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    animation: slideIn 0.5s ease-out;
+  }
+
+  .calendar-header-left h2 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .calendar-header-left p {
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .launch-date-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    white-space: nowrap;
+  }
+
+  .launch-date-badge .date-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: white;
+  }
+
+  .launch-date-badge .date-info .day {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .launch-date-badge .date-info .time {
+    font-size: 12px;
+    color: var(--text-2);
+    margin-top: 1px;
+  }
+
+  /* ─── Milestone Timeline ──────────────────────── */
+
+  .timeline-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.5s ease-out;
+  }
+
+  .timeline-section h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .timeline-section h3 span {
+    font-size: 12px;
+    color: var(--text-3);
+    font-weight: 400;
+  }
+
+  .timeline-track {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    position: relative;
+    padding: 8px 0;
+  }
+
+  .timeline-track::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: 24px;
+    right: 24px;
+    height: 2px;
+    background: var(--border);
+  }
+
+  .timeline-track::after {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: 24px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-alt));
+    width: 40%;
+    transition: width 0.8s ease;
+  }
+
+  .timeline-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .timeline-step .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--border);
+    margin: 0 auto 10px;
+    border: 2px solid var(--surface);
+    transition: all 0.3s;
+  }
+
+  .timeline-step.complete .dot {
+    background: var(--accent);
+    border-color: var(--accent-glow);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  .timeline-step.partial .dot {
+    background: var(--amber);
+    border-color: rgba(253, 203, 110, 0.3);
+    box-shadow: 0 0 10px rgba(253, 203, 110, 0.15);
+  }
+
+  .timeline-step .label {
+    font-size: 11px;
+    color: var(--text-3);
+    font-weight: 500;
+    line-height: 1.3;
+    max-width: 110px;
+    margin: 0 auto;
+  }
+
+  .timeline-step.complete .label {
+    color: var(--text-2);
+  }
+
+  .timeline-step .date-label {
+    font-size: 10px;
+    color: var(--text-3);
+    margin-top: 4px;
+  }
+
+  /* ─── Content Items ───────────────────────────── */
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .content-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: all 0.2s;
+    animation: fadeUp 0.5s ease-out;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .content-card:hover {
+    border-color: var(--border-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+
+  .content-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .content-card.channel-website::before { background: var(--accent); }
+  .content-card.channel-linkedin::before { background: var(--accent-alt); }
+  .content-card.channel-twitter::before { background: var(--green); }
+  .content-card.channel-email::before { background: var(--amber); }
+  .content-card.channel-press::before { background: var(--pink); }
+
+  .content-card .channel-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    color: var(--text-3);
+    margin-bottom: 8px;
+  }
+
+  .content-card .channel-tag .channel-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .content-card h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  .content-card p {
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .content-card .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .content-card .assignee {
+    font-size: 12px;
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .content-card .assignee .avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+
+  .status-pill.in-progress {
+    background: var(--accent-bg, rgba(124, 92, 252, 0.1));
+    color: var(--accent);
+  }
+  .status-pill.draft {
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+  .status-pill.planned {
+    background: var(--surface-3);
+    color: var(--text-3);
+  }
+
+  .due-date {
+    font-size: 11px;
+    color: var(--text-3);
+  }
+
+  /* ─── Budget Card ─────────────────────────────── */
+
+  .budget-card {
+    background: linear-gradient(135deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeUp 0.6s ease-out;
+  }
+
+  .budget-card .label {
+    font-size: 12px;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .budget-card .amount {
+    font-size: 24px;
+    font-weight: 700;
+    margin-top: 4px;
+    letter-spacing: -0.5px;
+  }
+
+  .budget-card .amount .currency {
+    font-size: 14px;
+    color: var(--text-2);
+    font-weight: 500;
+  }
+
+  .budget-bar-track {
+    width: 200px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .budget-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-alt));
+    animation: progressFill 1.2s ease-out;
+    width: 0%;
+  }
+
+  /* ─── Tabs Navigation ─────────────────────────── */
+
+  .view-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.4s ease-out;
+  }
+
+  .view-tab {
+    flex: 1;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .view-tab:hover {
+    color: var(--text);
+  }
+
+  .view-tab.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .view-tab .count {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.15);
+  }
+
+  .view-tab.active .count {
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* ─── Section Divider ─────────────────────────── */
+
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 48px 0 40px;
+    animation: fadeUp 0.5s ease-out;
+  }
+
+  .section-divider .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  .section-divider .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-3);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* ─── Mobile ──────────────────────────────────── */
+
+  @media (max-width: 768px) {
+    .app { padding: 24px 16px; }
+    .header { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .invoice-grid { grid-template-columns: 1fr; }
+    .payment-section { grid-template-columns: 1fr; }
+    .invoice-hero { grid-template-columns: 1fr; }
+    .invoice-hero-right { text-align: left; }
+    .calendar-header { flex-direction: column; gap: 16px; }
+    .timeline-track { flex-direction: column; gap: 16px; padding-left: 24px; }
+    .timeline-track::before,
+    .timeline-track::after { display: none; }
+    .timeline-step { display: flex; align-items: center; gap: 12px; text-align: left; }
+    .timeline-step .dot { margin: 0; flex-shrink: 0; }
+    .timeline-step .label { max-width: none; }
+    .view-tabs { flex-direction: column; }
+    .budget-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .budget-bar-track { width: 100%; }
+    .invoice-table th, .invoice-table td { padding: 10px 12px; }
+    .item-detail { max-width: 180px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">A</div>
+      <div class="header-title">
+        <h1>AURA Agency</h1>
+        <p>Acme Corp · Corporate Redesign</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="tab-btn" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+
+  <!-- View Tabs -->
+  <div class="view-tabs">
+    <button class="view-tab active" data-view="invoice" onclick="switchView('invoice')">
+      📄 Invoice
+      <span class="count">$15,000</span>
+    </button>
+    <button class="view-tab" data-view="calendar" onclick="switchView('calendar')">
+      🗓 Content Calendar
+      <span class="count">Launch</span>
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- INVOICE TAB -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div id="view-invoice" class="tab-content active">
+
+    <div class="invoice-hero">
+      <div class="invoice-hero-left">
+        <h2>Invoice #INV-2024-0043</h2>
+        <p>Corporate Redesign & Brand Strategy for <strong>Acme Corp</strong></p>
+      </div>
+      <div class="invoice-hero-right">
+        <div class="invoice-badge">
+          <span class="dot" style="animation: pulse 2s infinite;"></span>
+          Sent — Due Jul 19, 2025
+        </div>
+      </div>
+    </div>
+
+    <div class="invoice-grid">
+      <div class="info-card">
+        <label>Bill To</label>
+        <div class="value">
+          Acme Corp
+          <span class="sub">Attn: Sarah Chen<br>221B Innovation Drive<br>San Francisco, CA 94105</span>
+        </div>
+      </div>
+      <div class="info-card">
+        <label>Project Details</label>
+        <div class="value">
+          Corporate Redesign
+          <span class="sub">Fixed Price · Net 30<br>Est. 84 engineering hours</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="invoice-table-wrap">
+      <table class="invoice-table">
+        <thead>
+          <tr>
+            <th>Service</th>
+            <th>Description</th>
+            <th style="text-align:right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="item-name">Brand Strategy & Discovery</div>
+              <div class="item-detail">Market research, competitor analysis, brand positioning workshop, stakeholder interviews</div>
+            </td>
+            <td style="color:var(--text-3);font-size:13px">Fixed fee</td>
+            <td>$3,000</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="item-name">Visual Identity Design</div>
+              <div class="item-detail">Logo system, color palette, typography, brand guidelines document</div>
+            </td>
+            <td style="color:var(--text-3);font-size:13px">Fixed fee</td>
+            <td>$4,000</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="item-name">Website Development</div>
+              <div class="item-detail">Responsive Next.js site, CMS integration, design system in code, 5 page templates</div>
+            </td>
+            <td style="color:var(--text-3);font-size:13px">Fixed fee</td>
+            <td>$5,500</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="item-name">Marketing Collateral</div>
+              <div class="item-detail">Business cards, letterhead, social media templates, pitch deck template</div>
+            </td>
+            <td style="color:var(--text-3);font-size:13px">Fixed fee</td>
+            <td>$1,500</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="item-name">Project Management & QA</div>
+              <div class="item-detail">Sprint planning, client communication, cross-browser testing, accessibility audit</div>
+            </td>
+            <td style="color:var(--text-3);font-size:13px">Fixed fee</td>
+            <td>$1,000</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="label-row">
+            <td colspan="2">Subtotal</td>
+            <td>$15,000</td>
+          </tr>
+          <tr class="label-row">
+            <td colspan="2">Discount</td>
+            <td>$0</td>
+          </tr>
+          <tr class="label-row">
+            <td colspan="2">Tax</td>
+            <td>$0</td>
+          </tr>
+          <tr class="total-row">
+            <td colspan="2">Total Due</td>
+            <td>$15,000</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="payment-section">
+      <div class="payment-card">
+        <label>Payment Details</label>
+        <div class="payment-row">
+          <span class="label">Terms</span>
+          <span class="val">Net 30</span>
+        </div>
+        <div class="payment-row">
+          <span class="label">Due Date</span>
+          <span class="val">July 19, 2025</span>
+        </div>
+        <div class="payment-row">
+          <span class="label">Method</span>
+          <span class="val">Bank Transfer</span>
+        </div>
+        <div class="payment-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+          <span class="label">Bank</span>
+          <span class="val">Chase Bank</span>
+        </div>
+        <div class="payment-row">
+          <span class="label">Account</span>
+          <span class="val mono">****4521</span>
+        </div>
+        <div class="payment-row">
+          <span class="label">Routing</span>
+          <span class="val mono">021000021</span>
+        </div>
+      </div>
+      <div class="payment-card">
+        <label>Notes</label>
+        <div class="notes-text">"Payment due within 30 days. Thank you for choosing AURA Agency for your brand transformation. We're excited to see Acme Corp's new identity come to life."</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- CONTENT CALENDAR TAB -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div id="view-calendar" class="tab-content">
+
+    <div class="calendar-header">
+      <div class="calendar-header-left">
+        <h2>Launch Content Calendar</h2>
+        <p>Acme Corp Brand Relaunch — <strong>July 21, 2025</strong> · 5-channel campaign</p>
+      </div>
+      <div class="launch-date-badge">
+        <div class="date-icon">21</div>
+        <div class="date-info">
+          <div class="day">Launch Day</div>
+          <div class="time">Mon, July 21 · 9:00 AM ET</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Milestone Timeline -->
+    <div class="timeline-section">
+      <h3>Launch Milestones <span>5 milestones · 24-day runway</span></h3>
+      <div class="timeline-track">
+        <div class="timeline-step complete">
+          <div class="dot"></div>
+          <div class="label">Design Sign-Off</div>
+          <div class="date-label">Jul 7</div>
+        </div>
+        <div class="timeline-step complete">
+          <div class="dot"></div>
+          <div class="label">Content Freeze</div>
+          <div class="date-label">Jul 11</div>
+        </div>
+        <div class="timeline-step partial">
+          <div class="dot"></div>
+          <div class="label">QA Complete</div>
+          <div class="date-label">Jul 16</div>
+        </div>
+        <div class="timeline-step">
+          <div class="dot"></div>
+          <div class="label">Soft Launch</div>
+          <div class="date-label">Jul 18</div>
+        </div>
+        <div class="timeline-step">
+          <div class="dot"></div>
+          <div class="label">Public Launch</div>
+          <div class="date-label">Jul 21</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Items -->
+    <div class="content-grid">
+      <div class="content-card channel-website" style="animation-delay:0.05s">
+        <div class="channel-tag">
+          <span class="channel-dot" style="background:var(--accent)"></span>
+          Website
+        </div>
+        <h4>New Homepage Live</h4>
+        <p>Redirect to redesigned homepage with brand story and prominent CTA</p>
+        <div class="card-footer">
+          <span class="assignee">
+            <span class="avatar">JL</span>
+            Jamie Liu
+          </span>
+          <span class="status-pill in-progress">In Progress</span>
+        </div>
+        <div class="due-date">Due: Jul 18</div>
+      </div>
+
+      <div class="content-card channel-linkedin" style="animation-delay:0.1s">
+        <div class="channel-tag">
+          <span class="channel-dot" style="background:var(--accent-alt)"></span>
+          LinkedIn
+        </div>
+        <h4>Brand Relaunch Post</h4>
+        <p>CEO announcement post about the new brand direction with before/after carousel</p>
+        <div class="card-footer">
+          <span class="assignee">
+            <span class="avatar">PT</span>
+            Priya Tandon
+          </span>
+          <span class="status-pill draft">Draft</span>
+        </div>
+        <div class="due-date">Due: Jul 21 · 9:00 AM</div>
+      </div>
+
+      <div class="content-card channel-twitter" style="animation-delay:0.15s">
+        <div class="channel-tag">
+          <span class="channel-dot" style="background:var(--green)"></span>
+          Twitter / X
+        </div>
+        <h4>Behind the Rebrand Thread</h4>
+        <p>5-tweet thread showing the design journey, key decisions, and live site preview</p>
+        <div class="card-footer">
+          <span class="assignee">
+            <span class="avatar">PT</span>
+            Priya Tandon
+          </span>
+          <span class="status-pill draft">Draft</span>
+        </div>
+        <div class="due-date">Due: Jul 21 · 10:00 AM</div>
+      </div>
+
+      <div class="content-card channel-email" style="animation-delay:0.2s">
+        <div class="channel-tag">
+          <span class="channel-dot" style="background:var(--amber)"></span>
+          Email
+        </div>
+        <h4>Client Newsletter — What's New</h4>
+        <p>Announce new brand to subscriber list with exclusive look at the redesign process</p>
+        <div class="card-footer">
+          <span class="assignee">
+            <span class="avatar">RK</span>
+            Ravi Kapoor
+          </span>
+          <span class="status-pill planned">Planned</span>
+        </div>
+        <div class="due-date">Due: Jul 22 · 12:00 PM</div>
+      </div>
+
+      <div class="content-card channel-press" style="animation-delay:0.25s">
+        <div class="channel-tag">
+          <span class="channel-dot" style="background:var(--pink)"></span>
+          Press
+        </div>
+        <h4>Press Release</h4>
+        <p>Official press release for industry publications and local media coverage</p>
+        <div class="card-footer">
+          <span class="assignee">
+            <span class="avatar">RK</span>
+            Ravi Kapoor
+          </span>
+          <span class="status-pill planned">Planned</span>
+        </div>
+        <div class="due-date">Due: Jul 21 · 8:00 AM</div>
+      </div>
+    </div>
+
+    <!-- Budget -->
+    <div class="budget-card">
+      <div>
+        <div class="label">Content Campaign Budget</div>
+        <div style="font-size:11px;color:var(--text-3);margin-top:2px">Separate from $15k project budget</div>
+        <div class="amount"><span class="currency">$</span>2,500</div>
+      </div>
+      <div style="text-align:right">
+        <div class="label">Allocated</div>
+        <div style="font-size:13px;color:var(--text-2);margin-top:4px">$0 spent — pre-launch phase</div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function switchView(view) {
+  document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.view-tab[data-view="${view}"]`).classList.add('active');
+  document.getElementById(`view-${view}`).classList.add('active');
+}
+
+// Animate timeline steps in sequence
+document.addEventListener('DOMContentLoaded', () => {
+  const steps = document.querySelectorAll('.timeline-step');
+  steps.forEach((step, i) => {
+    setTimeout(() => {
+      step.style.opacity = '1';
+      step.style.transform = 'translateY(0)';
+    }, i * 150);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "name": "aura-orchestrator-cli",
+  "version": "0.2.0",
+  "description": "AURA CLI — Agent Management, Skill Registry, Task Engine, and Intelligent Execution. Manage AI agents, register skills, track tasks with NLP, and orchestrate execution.",
+  "type": "module",
+  "main": "dist/orchestrator-cli/index.js",
+  "bin": {
+    "aura": "dist/orchestrator-cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "postbuild": "chmod +x dist/orchestrator-cli/index.js",
+    "start": "node dist/orchestrator-cli/index.js",
+    "dev": "tsx src/orchestrator-cli/index.ts",
+    "dev:watch": "tsx watch src/orchestrator-cli/index.ts",
+    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run build",
+    "postinstall": "node -e \"try{require('child_process').execSync('chmod +x '+__dirname+'/dist/orchestrator-cli/index.js',{stdio:'ignore'})}catch(e){}\""
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "cli",
+    "ai",
+    "agents",
+    "llm",
+    "orchestrator",
+    "task-management",
+    "skills",
+    "nlp",
+    "mcp",
+    "automation"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mjthedeveloper-07/aura-orchestrator-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mjthedeveloper-07/aura-orchestrator-cli/issues"
+  },
+  "homepage": "https://github.com/mjthedeveloper-07/aura-orchestrator-cli#readme",
+  "author": "AURA Contributors",
+  "files": [
+    "dist/",
+    "LICENSE",
+    "README.md"
+  ],
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.96.0",
+    "@google/generative-ai": "^0.24.1",
+    "@octokit/rest": "^22.0.1",
+    "@tavily/core": "^0.7.3",
+    "boxen": "^8.0.1",
+    "chalk": "^5.4.1",
+    "commander": "^13.1.0",
+    "conf": "^13.1.0",
+    "dotenv": "^17.4.2",
+    "figlet": "^1.8.0",
+    "gradient-string": "^3.0.0",
+    "openai": "^6.38.0",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@types/figlet": "^1.7.0",
+    "@types/node": "^22.14.1",
+    "@types/uuid": "^10.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^4.1.6"
+  }
+}

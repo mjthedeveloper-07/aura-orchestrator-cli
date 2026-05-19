@@ -1,0 +1,77 @@
+{
+  "aura": {
+    "name": "AURA",
+    "version": "1.0.0",
+    "maxConcurrentAgents": 10,
+    "maxRetries": 3,
+    "defaultModel": "gpt-4",
+    "logLevel": "info",
+    "autonomousMode": true
+  },
+  "agents": {
+    "count": 16,
+    "maxContextLength": 4000,
+    "enableReflection": true,
+    "enableSelfImprovement": true,
+    "defaultTemperature": 0.3,
+    "timeoutMs": 30000
+  },
+  "workflow": {
+    "maxParallelSteps": 5,
+    "enableRetry": true,
+    "retryDelayMs": 1000,
+    "timeoutMs": 300000
+  },
+  "memory": {
+    "shortTermSize": 100,
+    "longTermEnabled": true,
+    "vectorEnabled": true,
+    "vectorDimensions": 1536,
+    "autoSummarize": true
+  },
+  "ai": {
+    "providers": ["anthropic", "openai", "gemini"],
+    "defaultProvider": "anthropic",
+    "maxTokens": 4096,
+    "temperature": 0.3
+  },
+  "security": {
+    "jwtSecret": "aura-secret-change-me",
+    "sessionTimeout": 3600,
+    "maxLoginAttempts": 5,
+    "auditEnabled": true
+  },
+  "plugins": {
+    "enabled": true,
+    "allowedSources": ["npm", "local"],
+    "sandboxed": true
+  },
+  "monitoring": {
+    "metricsEnabled": true,
+    "logRetentionDays": 30,
+    "alertOnFailure": true,
+    "healthCheckIntervalMs": 5000
+  },
+  "skills": {
+    "enabled": true,
+    "count": 7,
+    "categories": ["marketing", "design", "brand", "social", "content", "seo", "lead-gen"]
+  },
+  "revenue": {
+    "currency": "USD",
+    "taxRate": 0.0,
+    "defaultInvoiceTerms": "net30"
+  },
+  "theme": {
+    "primary": "#00f0ff",
+    "secondary": "#b044ff",
+    "accent": "#ff4466",
+    "success": "#00ff88",
+    "warning": "#ffbb00",
+    "error": "#ff2244",
+    "muted": "#445566",
+    "background": "#0a0e17",
+    "surface": "#111827",
+    "border": "#1e293b"
+  }
+}
